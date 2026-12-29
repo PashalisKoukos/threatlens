@@ -1,0 +1,115 @@
+{
+  "tool": "THREATLENS",
+  "threats_detected": 5,
+  "overall_assessment": {
+    "risk_score": 95,
+    "risk_level": "critical",
+    "findings_by_severity": {
+      "info": 0,
+      "low": 0,
+      "medium": 1,
+      "high": 3,
+      "critical": 1
+    }
+  },
+  "findings": [
+    {
+      "rule_id": "AUTH-002",
+      "title": "Suspicious successful login",
+      "description": "Successful login preceded by 5 failed attempts within 10 minutes.",
+      "source_ip": "203.0.113.50",
+      "severity": "critical",
+      "risk_score": 95,
+      "evidence": {
+        "failed_attempts": 5,
+        "window_minutes": 10,
+        "successful_login": true
+      },
+      "mitre_attack": {
+        "technique_id": "T1110",
+        "technique_name": "Brute Force",
+        "tactic": "Credential Access",
+        "url": "https://attack.mitre.org/techniques/T1110/"
+      }
+    },
+    {
+      "rule_id": "AUTH-001",
+      "title": "Possible brute-force attack",
+      "description": "5 failed login attempts within 5 minutes.",
+      "source_ip": "192.168.1.50",
+      "severity": "high",
+      "risk_score": 85,
+      "evidence": {
+        "failed_attempts": 5,
+        "window_minutes": 5
+      },
+      "mitre_attack": {
+        "technique_id": "T1110",
+        "technique_name": "Brute Force",
+        "tactic": "Credential Access",
+        "url": "https://attack.mitre.org/techniques/T1110/"
+      }
+    },
+    {
+      "rule_id": "AUTH-001",
+      "title": "Possible brute-force attack",
+      "description": "5 failed login attempts within 5 minutes.",
+      "source_ip": "203.0.113.50",
+      "severity": "high",
+      "risk_score": 85,
+      "evidence": {
+        "failed_attempts": 5,
+        "window_minutes": 5
+      },
+      "mitre_attack": {
+        "technique_id": "T1110",
+        "technique_name": "Brute Force",
+        "tactic": "Credential Access",
+        "url": "https://attack.mitre.org/techniques/T1110/"
+      }
+    },
+    {
+      "rule_id": "INTEL-001",
+      "title": "Threat intelligence match",
+      "description": "Event originated from IP address 203.0.113.50, which matches a configured threat intelligence network.",
+      "source_ip": "203.0.113.50",
+      "severity": "high",
+      "risk_score": 85,
+      "evidence": {
+        "matched_ip": "203.0.113.50",
+        "threat_intelligence_match": true
+      },
+      "mitre_attack": null
+    },
+    {
+      "rule_id": "NET-001",
+      "title": "Possible port scan",
+      "description": "Connections to 10 distinct destination ports within 5 minutes.",
+      "source_ip": "10.0.0.5",
+      "severity": "medium",
+      "risk_score": 65,
+      "evidence": {
+        "unique_ports": 10,
+        "ports": [
+          21,
+          22,
+          23,
+          25,
+          53,
+          80,
+          110,
+          143,
+          443,
+          3306
+        ],
+        "window_minutes": 5
+      },
+      "mitre_attack": {
+        "technique_id": "T1046",
+        "technique_name": "Network Service Discovery",
+        "tactic": "Discovery",
+        "url": "https://attack.mitre.org/techniques/T1046/"
+      }
+    }
+  ]
+}

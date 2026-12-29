@@ -1,0 +1,7 @@
+rule_id,title,description,source_ip,severity,risk_score,evidence
+AUTH-002,Suspicious successful login,Successful login preceded by 5 failed attempts within 10 minutes.,203.0.113.50,critical,95,"{""failed_attempts"": 5, ""window_minutes"": 10, ""successful_login"": true}"
+AUTH-001,Possible brute-force attack,5 failed login attempts within 5 minutes.,192.168.1.50,high,85,"{""failed_attempts"": 5, ""window_minutes"": 5}"
+AUTH-001,Possible brute-force attack,5 failed login attempts within 5 minutes.,203.0.113.50,high,85,"{""failed_attempts"": 5, ""window_minutes"": 5}"
+INTEL-001,Threat intelligence match,"Event originated from IP address 203.0.113.50, which matches a configured threat intelligence network.",203.0.113.50,high,85,"{""matched_ip"": ""203.0.113.50"", ""threat_intelligence_match"": true}"
+NET-001,Possible port scan,Connections to 10 distinct destination ports within 5 minutes.,10.0.0.5,medium,65,"{""unique_ports"": 10, ""ports"": [21, 22, 23, 25, 53, 80, 110, 143, 443, 3306], ""window_minutes"": 5}"
+
