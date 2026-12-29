@@ -8,7 +8,6 @@ from threatlens.detectors import (
 )
 from threatlens.engine import DetectionEngine
 from threatlens.intel import ThreatIntelligence
-from threatlens.models import Event, Finding
 from threatlens.plugins import PluginManager
 
 

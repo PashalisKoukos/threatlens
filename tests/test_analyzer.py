@@ -196,7 +196,7 @@ def test_analyze_uses_default_config():
 
     assert isinstance(findings, list)
 
-from threatlens.plugins import PluginManager, DetectionPlugin
+from threatlens.plugins import DetectionPlugin, PluginManager
 
 
 def test_analyzer_executes_custom_plugins():

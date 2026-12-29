@@ -97,3 +97,106 @@ def test_cli_rules_shows_missing_mitre_mapping(capsys):
     captured = capsys.readouterr()
 
     assert "No mapping available" in captured.out
+import pytest
+
+from threatlens.cli import build_parser
+
+
+def test_analyze_parser_accepts_severity():
+    parser = build_parser()
+
+    args = parser.parse_args([
+        "analyze",
+        "samples/security.jsonl",
+        "--severity",
+        "critical",
+    ])
+
+    assert args.severity == "critical"
+
+
+def test_analyze_parser_rejects_invalid_severity():
+    parser = build_parser()
+
+    with pytest.raises(SystemExit):
+        parser.parse_args([
+            "analyze",
+            "samples/security.jsonl",
+            "--severity",
+            "unknown",
+        ])
+def test_analyze_parser_accepts_ip():
+    parser = build_parser()
+
+    args = parser.parse_args([
+        "analyze",
+        "samples/security.jsonl",
+        "--ip",
+        "192.168.1.50",
+    ])
+
+    assert args.ip == "192.168.1.50"
+def test_analyze_parser_accepts_severity_and_ip():
+    parser = build_parser()
+
+    args = parser.parse_args([
+        "analyze",
+        "samples/security.jsonl",
+        "--severity",
+        "high",
+        "--ip",
+        "192.168.1.50",
+    ])
+
+    assert args.severity == "high"
+    assert args.ip == "192.168.1.50"
+from threatlens.cli import should_fail
+
+
+def test_should_fail_when_critical_finding_exists():
+    from threatlens.models import Finding, Severity
+
+    finding = Finding(
+        rule_id="AUTH-002",
+        title="Suspicious login",
+        description="Test finding",
+        source_ip="192.168.1.50",
+        severity=Severity.CRITICAL,
+        risk_score=95,
+    )
+
+    assert should_fail([finding], "high") is True
+
+
+def test_should_not_fail_below_threshold():
+    from threatlens.models import Finding, Severity
+
+    finding = Finding(
+        rule_id="NET-001",
+        title="Port scan",
+        description="Test finding",
+        source_ip="192.168.1.50",
+        severity=Severity.MEDIUM,
+        risk_score=50,
+    )
+
+    assert should_fail([finding], "high") is False
+
+
+def test_should_not_fail_without_threshold():
+    assert should_fail([], None) is False
+
+
+def test_should_fail_when_severity_matches_threshold():
+    from threatlens.models import Finding, Severity
+
+    finding = Finding(
+        rule_id="AUTH-001",
+        title="Brute force",
+        description="Test finding",
+        source_ip="192.168.1.50",
+        severity=Severity.HIGH,
+        risk_score=75,
+    )
+
+    assert should_fail([finding], "high") is True

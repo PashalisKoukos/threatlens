@@ -3,10 +3,11 @@ import ipaddress
 import json
 from datetime import datetime
 from pathlib import Path
-from threatlens.plugins import PluginManager
+
 from threatlens.config import ThreatLensConfig, default_config
 from threatlens.engine_factory import create_engine
 from threatlens.models import Event, Finding
+from threatlens.plugins import PluginManager
 
 
 def load_events(path: Path) -> list[Event]:
