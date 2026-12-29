@@ -170,6 +170,12 @@ threatlens analyze samples/security.jsonl --fail-on high
 
 Without `--fail-on`, a successful analysis returns `0`, even if findings are present.
 
+## Demo
+
+The following screenshot shows THREATLENS analyzing security events and generating a security report with risk assessment, detection details, and MITRE ATT&CK mapping.
+
+![THREATLENS Security Report](docs/images/threatlens-report.png)
+
 ## Configuration
 
 THREATLENS supports TOML configuration files.
