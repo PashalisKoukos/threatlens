@@ -1,3 +1,5 @@
+"""Serialize detection findings as readable text, JSON, or CSV."""
+
 import csv
 import json
 from collections import Counter
@@ -9,6 +11,7 @@ from threatlens.models import Finding
 
 
 def format_text(findings: list[Finding]) -> str:
+    """Format findings and an overall risk assessment for terminal reading."""
     if not findings:
         return (
             "THREATLENS SECURITY REPORT\n"
@@ -96,6 +99,7 @@ def format_text(findings: list[Finding]) -> str:
 
 
 def format_json(findings: list[Finding]) -> str:
+    """Serialize findings and aggregate assessment as indented JSON."""
     assessment = assess_risk(findings)
 
     results = []
@@ -140,6 +144,7 @@ def format_json(findings: list[Finding]) -> str:
 
 
 def format_csv(findings: list[Finding]) -> str:
+    """Serialize one finding per row with evidence encoded as JSON."""
     output = StringIO()
 
     fieldnames = [

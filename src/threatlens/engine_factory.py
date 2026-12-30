@@ -1,3 +1,4 @@
+"""Build a detection engine from validated settings and optional plugins."""
 
 from threatlens.config import ThreatLensConfig
 from threatlens.detectors import (
@@ -15,6 +16,7 @@ def create_engine(
     config: ThreatLensConfig,
     plugin_manager: PluginManager | None = None,
 ) -> DetectionEngine:
+    """Create an engine with enabled built-ins and registered plugins."""
     engine = DetectionEngine()
 
     if config.brute_force.enabled:
@@ -60,6 +62,8 @@ def create_engine(
             lambda events: detect_threat_intelligence(
                 events,
                 intel,
+                threshold=config.threat_intelligence.threshold,
+                window_minutes=config.threat_intelligence.window_minutes,
                 risk_score=config.threat_intelligence.risk_score,
             ),
         )

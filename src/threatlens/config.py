@@ -1,3 +1,4 @@
+"""Load and validate TOML-backed detection settings."""
 
 import tomllib
 from dataclasses import dataclass
@@ -6,6 +7,8 @@ from pathlib import Path
 
 @dataclass(frozen=True, slots=True)
 class DetectorConfig:
+    """Settings shared by a single built-in detector."""
+
     enabled: bool
     threshold: int
     window_minutes: int
@@ -14,6 +17,8 @@ class DetectorConfig:
 
 @dataclass(frozen=True, slots=True)
 class ThreatLensConfig:
+    """Validated settings needed to construct the detection engine."""
+
     brute_force: DetectorConfig
     port_scan: DetectorConfig
     suspicious_login: DetectorConfig
@@ -67,6 +72,7 @@ def _load_detector_config(
 
 
 def load_config(path: Path) -> ThreatLensConfig:
+    """Read a TOML file and reject missing or invalid detector settings."""
     try:
         with path.open("rb") as file:
             data = tomllib.load(file)
@@ -90,11 +96,12 @@ def load_config(path: Path) -> ThreatLensConfig:
 
 
 def default_config() -> ThreatLensConfig:
+    """Return the built-in defaults with threat intelligence networks empty."""
     return ThreatLensConfig(
         brute_force=DetectorConfig(True, 5, 5, 85),
         port_scan=DetectorConfig(True, 10, 5, 65),
         suspicious_login=DetectorConfig(True, 5, 10, 95),
-        threat_intelligence=DetectorConfig(True, 85, 5, 85),
+        threat_intelligence=DetectorConfig(True, 1, 5, 85),
         blocked_networks=(),
     )
 def _load_blocked_networks(data: dict) -> tuple[str, ...]:

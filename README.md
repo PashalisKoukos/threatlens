@@ -1,223 +1,129 @@
 # THREATLENS
 
-### See the threat. Understand the signal.
+**See the threat. Understand the signal.**
 
-**THREATLENS** is an open-source Python security log analyzer designed to identify suspicious behavior, detect potential threats, and turn raw security events into actionable findings.
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![JSONL](https://img.shields.io/badge/Input-JSONL-4B8BBE)](#events)
+[![TOML](https://img.shields.io/badge/Config-TOML-9C4121)](#configure)
+[![pytest](https://img.shields.io/badge/Tests-pytest-0A9EDC?logo=pytest&logoColor=white)](https://pytest.org/)
+[![Ruff](https://img.shields.io/badge/Lint-Ruff-D7FF64?logo=ruff&logoColor=black)](https://docs.astral.sh/ruff/)
+[![CI](https://github.com/PashalisKoukos/threatlens/actions/workflows/ci.yml/badge.svg)](https://github.com/PashalisKoukos/threatlens/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-It combines behavioral detection rules, configurable threat intelligence, MITRE ATT&CK mapping, risk assessment, and an extensible plugin architecture in a lightweight command-line tool.
+THREATLENS is a lightweight, open-source Python tool for analyzing structured security logs. It finds behavioral signals across events, enriches findings with configurable IP and CIDR intelligence, and produces reports that are easy to review or automate.
 
----
+> Built for defensive security analysis, learning, and experimentation. Detection results are leads for investigation, not proof of malicious activity.
 
-## Overview
+![Animated THREATLENS demo showing JSONL analysis and detection findings](docs/images/threatlens-demo.gif)
 
-Security logs contain valuable signals, but identifying suspicious activity across large volumes of events can be challenging.
+## Why THREATLENS?
 
-THREATLENS helps security practitioners analyze structured JSONL logs and identify patterns that may indicate malicious activity.
+Security logs are useful when their signals are clear. THREATLENS applies small, configurable behavioral rules to JSON Lines (JSONL) events and explains each finding with evidence, severity, a risk score, and (where mapped) a MITRE ATT&CK technique.
 
-Instead of simply matching isolated events, THREATLENS uses behavioral detection logic to identify suspicious activity across multiple events.
+### Features
 
-**Built for learning, experimentation, and Blue Team security analysis.**
+- Behavioral detections for brute force, suspicious successful logins, and port scans.
+- Configurable IP and CIDR threat intelligence matching.
+- MITRE ATT&CK mappings for supported rules.
+- Text, JSON, and CSV reports, plus severity and source IP filters.
+- TOML configuration for detection thresholds, time windows, and risk scores, including the minimum event count for threat intelligence matches.
+- A Python plugin interface for custom detection logic.
+- Automation-friendly `--fail-on` exit behavior.
+- No runtime dependencies; Python 3.12 or newer.
 
-## Features
+## Detection coverage
 
-- **Behavioral Threat Detection** — Identify suspicious activity through configurable detection rules.
-- **Brute-Force Detection** — Detect repeated failed authentication attempts.
-- **Suspicious Login Detection** — Identify successful logins preceded by repeated failures.
-- **Port Scan Detection** — Detect connections to multiple destination ports from a source IP.
-- **Threat Intelligence Integration** — Match source IP addresses against configured IP addresses and CIDR networks.
-- **MITRE ATT&CK Mapping** — Associate supported detection rules with relevant MITRE ATT&CK techniques.
-- **Risk Assessment** — Evaluate findings using severity levels and risk scores.
-- **Multiple Report Formats** — Generate reports in text, JSON, and CSV.
-- **Configurable Detection Rules** — Customize detection thresholds and behavior through TOML configuration.
-- **Extensible Plugin Architecture** — Register custom detection plugins.
-- **CLI Filtering** — Filter findings by severity and source IP.
-- **Automation Support** — Use configurable exit codes with `--fail-on`.
+| Rule | Signal | MITRE ATT&CK |
+| --- | --- | --- |
+| `AUTH-001` | Repeated failed logins from one source IP | T1110 — Brute Force |
+| `AUTH-002` | Successful login after repeated failures | T1110 — Brute Force |
+| `NET-001` | Connections to many distinct destination ports | T1046 — Network Service Discovery |
+| `INTEL-001` | Source IP inside a configured network | No mapping |
 
-## Detection Rules
+Mappings describe a possible technique and do not establish intent or attribution.
 
-| Rule ID | Detection | MITRE ATT&CK |
-|---|---|---|
-| `AUTH-001` | Brute Force Detection | T1110 |
-| `AUTH-002` | Suspicious Successful Login | T1110 |
-| `NET-001` | Port Scan Detection | T1046 |
-| `INTEL-001` | Threat Intelligence Match | Configurable intelligence matching |
+## Install
 
-MITRE mappings are provided for supported rules. A mapping does not imply that every observed event conclusively represents the associated technique.
-
-## Installation
-
-### Requirements
-
-- Python 3.12 or newer
-- pip
-
-### Clone the repository
+Requires Python 3.12+.
 
 ```bash
 git clone https://github.com/PashalisKoukos/threatlens.git
 cd threatlens
+python -m venv .venv
 ```
 
-### Create a virtual environment
-
-**Windows PowerShell:**
+Activate the environment, then install:
 
 ```powershell
-py -3.12 -m venv .venv
+# Windows PowerShell
 .venv\Scripts\Activate.ps1
 ```
 
-**Linux / macOS:**
-
 ```bash
-python3.12 -m venv .venv
+# Linux / macOS
 source .venv/bin/activate
 ```
-
-### Install THREATLENS
 
 ```bash
 python -m pip install -e .
 ```
 
-To install development dependencies as well:
+Install developer tools too with `python -m pip install -e ".[dev]"`.
 
-```bash
-python -m pip install -e ".[dev]"
-```
+## Quick start
 
-Verify the installation:
-
-```bash
-threatlens --help
-```
-
-## Quick Start
-
-Analyze the included sample log:
+Analyze the included example:
 
 ```bash
 threatlens analyze samples/security.jsonl
 ```
 
-List available detection rules:
+List available rules:
 
 ```bash
 threatlens rules
 ```
 
-### Output formats
-
-Generate a JSON report:
+Write machine-readable reports:
 
 ```bash
-threatlens analyze samples/security.jsonl --format json
+threatlens analyze samples/security.jsonl --format json --output reports/findings.json
+threatlens analyze samples/security.jsonl --format csv --output reports/findings.csv
 ```
 
-Generate a CSV report:
-
-```bash
-threatlens analyze samples/security.jsonl --format csv
-```
-
-Save a report to a file:
-
-```bash
-threatlens analyze samples/security.jsonl --format json --output reports/security-report.json
-```
-
-### Filter findings
-
-Filter by severity:
+Filter and summarize results:
 
 ```bash
 threatlens analyze samples/security.jsonl --severity high
-```
-
-Filter by source IP:
-
-```bash
 threatlens analyze samples/security.jsonl --ip 192.0.2.10
-```
-
-Combine filters:
-
-```bash
-threatlens analyze samples/security.jsonl --severity critical --ip 192.0.2.10
-```
-
-### Summary mode
-
-Display a concise security summary:
-
-```bash
 threatlens analyze samples/security.jsonl --summary
 ```
 
-### Automation and exit codes
-
-Configure THREATLENS to return a non-zero exit code when findings reach a specified severity:
+For CI and scripts, fail when a finding reaches a chosen severity:
 
 ```bash
 threatlens analyze samples/security.jsonl --fail-on high
 ```
 
 | Exit code | Meaning |
-|---|---|
-| `0` | Analysis completed without meeting the configured failure threshold |
+| --- | --- |
+| `0` | Analysis completed; the configured failure threshold was not reached |
 | `1` | At least one finding met or exceeded `--fail-on` |
 | `2` | Input, configuration, or execution error |
 
-Without `--fail-on`, a successful analysis returns `0`, even if findings are present.
+With no `--fail-on` option, findings alone do not cause a non-zero exit code.
 
-## Demo
+## Events
 
-The following screenshot shows THREATLENS analyzing security events and generating a security report with risk assessment, detection details, and MITRE ATT&CK mapping.
+THREATLENS reads one JSON object per line. `timestamp`, `event_type`, and `source_ip` are required. Timestamps must include a timezone. `username` and `destination_port` are optional.
 
-![THREATLENS Security Report](docs/images/threatlens-report.png)
+| Event type | Required fields | Used by |
+| --- | --- | --- |
+| `login_failed` | `timestamp`, `source_ip` | Brute force and suspicious login rules |
+| `login_success` | `timestamp`, `source_ip` | Suspicious login rule |
+| `connection` | `timestamp`, `source_ip`, `destination_port` | Port scan rule |
 
-## Configuration
-
-THREATLENS supports TOML configuration files.
-
-By default, the CLI looks for:
-
-```text
-threatlens.toml
-```
-
-You can specify a different configuration file:
-
-```bash
-threatlens analyze samples/security.jsonl --config custom-config.toml
-```
-
-Example threat intelligence configuration:
-
-```toml
-[detection.threat_intelligence]
-enabled = true
-threshold = 1
-window_minutes = 5
-risk_score = 85
-
-[threat_intelligence]
-blocked_networks = [
-    "203.0.113.0/24"
-]
-```
-
-The network above is reserved for documentation and testing. Replace it with appropriate indicators from a trusted threat intelligence source before using this feature operationally.
-
-Detection thresholds, time windows, and risk scores can be adjusted through the configuration file.
-
-## Input Format
-
-THREATLENS accepts JSON Lines (`.jsonl`) security event files.
-
-Each line represents one event.
-
-Example:
+Authentication rules currently group events by source IP; they do not distinguish usernames. Tune and review detections with that behavior in mind.
 
 ```json
 {"timestamp":"2026-12-30T10:00:00+00:00","event_type":"login_failed","source_ip":"192.0.2.10","username":"admin"}
@@ -225,147 +131,113 @@ Example:
 {"timestamp":"2026-12-30T10:00:40+00:00","event_type":"login_success","source_ip":"192.0.2.10","username":"admin"}
 ```
 
-Supported event fields:
+Invalid lines are reported with their line number. The example uses documentation-only IP space; replace it with appropriately sanitized data when adapting the sample.
 
-| Field | Description |
-|---|---|
-| `timestamp` | Timezone-aware event timestamp |
-| `event_type` | Event classification |
-| `source_ip` | Source IP address |
-| `username` | Optional username |
-| `destination_port` | Optional destination port |
+## Configure
 
-Invalid input data is rejected with an informative error.
+The CLI loads `threatlens.toml` from the current directory by default. Choose another file with `--config path/to/config.toml`.
 
-## Architecture
+```toml
+[detection.brute_force]
+enabled = true
+threshold = 5
+window_minutes = 5
+risk_score = 85
 
-```text
-THREATLENS
-│
-├── Input
-│   └── JSONL Security Events
-│
-├── Analysis
-│   ├── Event Validation
-│   ├── Detection Engine
-│   ├── Built-in Detection Rules
-│   └── Custom Plugins
-│
-├── Intelligence
-│   ├── IP / CIDR Matching
-│   └── MITRE ATT&CK Mapping
-│
-├── Assessment
-│   └── Risk Scoring
-│
-└── Reporting
-    ├── Text
-    ├── JSON
-    └── CSV
+[detection.port_scan]
+enabled = true
+threshold = 10
+window_minutes = 5
+risk_score = 65
+
+[detection.suspicious_login]
+enabled = true
+threshold = 5
+window_minutes = 10
+risk_score = 95
+
+[detection.threat_intelligence]
+enabled = true
+threshold = 1
+window_minutes = 5
+risk_score = 85
+
+[threat_intelligence]
+blocked_networks = ["203.0.113.0/24"]
 ```
 
-## Project Structure
+`203.0.113.0/24` is reserved for documentation. Replace it with indicators from a source you trust. See [threatlens.toml](threatlens.toml) for the complete checked-in example.
 
-```text
-threatlens/
-├── src/
-│   └── threatlens/
-│       ├── analyzer.py
-│       ├── assessment.py
-│       ├── cli.py
-│       ├── config.py
-│       ├── detectors.py
-│       ├── engine.py
-│       ├── engine_factory.py
-│       ├── intel.py
-│       ├── mitre.py
-│       ├── models.py
-│       ├── plugins.py
-│       ├── registry.py
-│       └── reporter.py
-├── tests/
-├── samples/
-│   └── security.jsonl
-├── .github/
-│   └── workflows/
-├── pyproject.toml
-├── README.md
-├── LICENSE
-└── threatlens.toml
+For `INTEL-001`, `threshold` is the minimum number of events from a listed IP within `window_minutes`; a single finding is emitted per matching IP. Both settings apply only when threat intelligence detection is enabled.
+
+## Extend with a plugin
+
+Subclass `DetectionPlugin`, return `Finding` objects, and register it with a `PluginManager`:
+
+```python
+from threatlens.models import Event, Finding, Severity
+from threatlens.plugins import DetectionPlugin, PluginManager
+
+
+class ExamplePlugin(DetectionPlugin):
+    @property
+    def rule_id(self) -> str:
+        return "CUSTOM-001"
+
+    @property
+    def name(self) -> str:
+        return "Example signal"
+
+    def detect(self, events: list[Event]) -> list[Finding]:
+        # Replace this placeholder condition with your detection logic.
+        return []
+
+
+plugins = PluginManager()
+plugins.register(ExamplePlugin())
 ```
 
-## Testing
+To run registered plugins alongside built-in detections through the Python API, pass the manager to `analyze(events, config, plugin_manager=plugins)`. See [plugin development](docs/plugin-development.md) for a complete integration example and interface notes.
 
-THREATLENS uses `pytest` for automated testing and `ruff` for linting.
-
-Install development dependencies:
+## Development
 
 ```bash
 python -m pip install -e ".[dev]"
-```
-
-Run the test suite:
-
-```bash
+ruff check .
 pytest -q
 ```
 
-Run lint checks:
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. CI runs linting and the test suite on pushes and pull requests to `main`.
 
-```bash
-ruff check .
+## Project map
+
+```text
+src/threatlens/       Python package: CLI, analysis, rules, plugins, and reports
+tests/                Automated test suite
+samples/              Example JSONL input
+docs/                 Contributor and plugin documentation, images
+reports/              Example generated reports
+.github/workflows/    Continuous integration
 ```
-
-## Extensibility
-
-THREATLENS includes a plugin architecture that allows developers to extend the detection engine with custom detection logic.
-
-Custom plugins implement the `DetectionPlugin` interface and can be registered through the `PluginManager`.
-
-This makes it possible to introduce additional detection capabilities without modifying the built-in detection rules.
 
 ## Roadmap
 
-Planned improvements include:
+- [ ] Add more high-signal behavioral detections with documented test cases.
+- [ ] Improve coverage and release downloadable packages.
+- [ ] Add more log source examples and safe data conversion guidance.
+- [ ] Expand reporting and investigation context.
+- [ ] Grow the plugin examples and contributor documentation.
 
-- [ ] Expanded behavioral detection capabilities
-- [ ] Additional MITRE ATT&CK mappings
-- [ ] Detection performance statistics
-- [ ] More advanced threat intelligence integrations
-- [ ] Additional log source support
-- [ ] Improved reporting and investigation workflows
-- [ ] Expanded plugin ecosystem
+Ideas and focused contributions are welcome. Open an issue to discuss a feature or report a bug.
 
-## Contributing
+## Security and responsible use
 
-Contributions are welcome!
-
-If you want to improve THREATLENS:
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Implement your changes.
-4. Add or update tests.
-5. Run `pytest -q` and `ruff check .`.
-6. Open a pull request.
-
-For major changes, consider opening an issue first to discuss the proposed implementation.
-
-## Security Disclaimer
-
-THREATLENS is an open-source security analysis project intended for educational, research, and defensive security purposes.
-
-Its detection results are based on configurable rules and heuristics. Findings should be reviewed and validated by a security analyst before taking action.
-
-THREATLENS is not a replacement for a SIEM, EDR, firewall, or professional incident response process.
+THREATLENS is a defensive analysis and educational project. Its heuristics can produce false positives and false negatives. Validate findings with surrounding context before taking action. Do not use it as a replacement for a SIEM, EDR, firewall, or incident response process. Please report suspected vulnerabilities privately using GitHub's security reporting feature when available.
 
 ## License
 
-THREATLENS is released under the [MIT License](LICENSE).
+THREATLENS is available under the [MIT License](LICENSE).
 
 ---
 
-<p align="center">
-  <strong>THREATLENS</strong><br>
-  See the threat. Understand the signal.
-</p>
+<p align="center"><strong>THREATLENS</strong><br>See the threat. Understand the signal.</p>

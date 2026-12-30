@@ -1,16 +1,16 @@
 [build-system]
-requires = ["setuptools>=75"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "threatlens"
-version = "0.1.0"
-description = "Behavioral security log analysis and threat detection"
+version = "0.1.1"
+description = "Lightweight behavioral security log analysis and threat detection"
 readme = "README.md"
 requires-python = ">=3.12"
-license = {text = "MIT"}
+license = "MIT"
 authors = [
-    {name = "THREATLENS Contributors"}
+    {name = "Pashalis Koukos"}
 ]
 keywords = [
     "cybersecurity",
@@ -19,13 +19,20 @@ keywords = [
     "log-analysis",
     "blue-team"
 ]
+dependencies = []
+
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
-    "Operating System :: OS Independent"
+    "Operating System :: OS Independent",
+    "Topic :: Security",
+    "Topic :: System :: Networking :: Monitoring"
 ]
 
-dependencies = []
+[project.urls]
+Homepage = "https://github.com/PashalisKoukos/threatlens"
+Repository = "https://github.com/PashalisKoukos/threatlens"
+Issues = "https://github.com/PashalisKoukos/threatlens/issues"
 
 [project.optional-dependencies]
 dev = [

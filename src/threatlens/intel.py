@@ -1,8 +1,11 @@
+"""Match IPv4 or IPv6 addresses against configured networks."""
 
 import ipaddress
 
 
 class ThreatIntelligence:
+    """Hold parsed networks and answer whether an address matches them."""
+
     def __init__(self, blocked_networks: list[str] | None = None):
         self.blocked_networks = []
 
@@ -17,6 +20,7 @@ class ThreatIntelligence:
                 ) from exc
 
     def is_suspicious(self, ip: str) -> bool:
+        """Return whether *ip* belongs to any configured network."""
         try:
             address = ipaddress.ip_address(ip)
         except ValueError as exc:

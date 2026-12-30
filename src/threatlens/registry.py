@@ -1,3 +1,5 @@
+"""Metadata catalog for built-in detection rules."""
+
 from dataclasses import dataclass
 
 from threatlens.mitre import MitreTechnique, get_mitre_technique
@@ -6,6 +8,8 @@ from threatlens.models import Severity
 
 @dataclass(frozen=True, slots=True)
 class RuleDefinition:
+    """User-facing metadata describing a built-in detection rule."""
+
     rule_id: str
     name: str
     description: str
@@ -59,10 +63,12 @@ RULE_REGISTRY: dict[str, RuleDefinition] = {
 
 
 def get_rule(rule_id: str) -> RuleDefinition | None:
+    """Look up one rule by ID, returning ``None`` when it is unknown."""
     return RULE_REGISTRY.get(rule_id)
 
 
 def list_rules() -> list[RuleDefinition]:
+    """Return built-in rule metadata sorted by rule ID."""
     return sorted(
         RULE_REGISTRY.values(),
         key=lambda rule: rule.rule_id,

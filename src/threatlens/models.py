@@ -1,3 +1,5 @@
+"""Immutable event and finding data structures used across the package."""
+
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
@@ -13,6 +15,8 @@ class Severity(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class Event:
+    """One validated security event normalized from an input log record."""
+
     timestamp: datetime
     event_type: str
     source_ip: str
@@ -22,6 +26,8 @@ class Event:
 
 @dataclass(frozen=True, slots=True)
 class Finding:
+    """A detector result with context, severity, score, and supporting data."""
+
     rule_id: str
     title: str
     description: str

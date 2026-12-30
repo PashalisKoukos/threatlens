@@ -1,3 +1,4 @@
+"""Register and execute finding-producing detection callables."""
 
 from collections.abc import Callable
 
@@ -7,6 +8,9 @@ Detector = Callable[[list[Event]], list[Finding]]
 
 
 class DetectionEngine:
+    """Manage detectors and return their findings sorted by risk score."""
+
+
     def __init__(self) -> None:
         self._detectors: dict[str, Detector] = {}
 
@@ -15,6 +19,7 @@ class DetectionEngine:
         rule_id: str,
         detector: Detector,
     ) -> None:
+        """Register one detector under a unique, non-empty rule ID."""
         if not rule_id:
             raise ValueError("Rule ID cannot be empty")
 
@@ -26,6 +31,7 @@ class DetectionEngine:
         self._detectors[rule_id] = detector
 
     def unregister(self, rule_id: str) -> None:
+        """Remove a registered detector or raise ``KeyError`` if absent."""
         if rule_id not in self._detectors:
             raise KeyError(f"Unknown detector: {rule_id}")
 
@@ -35,6 +41,7 @@ class DetectionEngine:
         self,
         events: list[Event],
     ) -> list[Finding]:
+        """Run every registered detector against the same event collection."""
         findings = []
 
         for detector in self._detectors.values():
