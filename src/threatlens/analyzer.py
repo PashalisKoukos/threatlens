@@ -1,3 +1,4 @@
+"""Load JSONL events and run the configured detection engine."""
 
 import ipaddress
 import json
@@ -11,6 +12,7 @@ from threatlens.plugins import PluginManager
 
 
 def load_events(path: Path) -> list[Event]:
+    """Parse and validate timezone-aware JSONL security events from *path*."""
     events = []
 
     with path.open("r", encoding="utf-8") as file:
@@ -89,6 +91,7 @@ def analyze(
     config: ThreatLensConfig | None = None,
     plugin_manager: PluginManager | None = None,
 ) -> list[Finding]:
+    """Run built-in and optional plugin detections against validated events."""
     if config is None:
         config = default_config()
 

@@ -1,3 +1,4 @@
+"""Plugin contracts and lifecycle management for custom detections."""
 
 from abc import ABC, abstractmethod
 
@@ -6,6 +7,8 @@ from threatlens.models import Event, Finding
 
 
 class DetectionPlugin(ABC):
+    """Base interface implemented by custom THREATLENS detection plugins."""
+
     @property
     @abstractmethod
     def rule_id(self) -> str:
@@ -22,10 +25,14 @@ class DetectionPlugin(ABC):
 
 
 class PluginManager:
+    """Register, inspect, and execute plugin instances in stable rule order."""
+
+
     def __init__(self) -> None:
         self._plugins: dict[str, DetectionPlugin] = {}
 
     def register(self, plugin: DetectionPlugin) -> None:
+        """Add a plugin after validating its type and unique rule ID."""
         if not isinstance(plugin, DetectionPlugin):
             raise TypeError(
                 "Plugin must inherit from DetectionPlugin"
@@ -67,6 +74,7 @@ class PluginManager:
             )
 
     def run(self, events: list[Event]) -> list[Finding]:
+        """Run each plugin and return validated findings by descending risk."""
         findings = []
 
         for plugin in self.list_plugins():

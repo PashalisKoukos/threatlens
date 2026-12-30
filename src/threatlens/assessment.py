@@ -1,3 +1,4 @@
+"""Summarize finding risk and counts by severity."""
 
 from dataclasses import dataclass
 
@@ -12,6 +13,7 @@ class RiskAssessment:
 
 
 def assess_risk(findings: list[Finding]) -> RiskAssessment:
+    """Return the highest finding score and the matching overall risk level."""
     counts = {
         severity.value: 0
         for severity in Severity

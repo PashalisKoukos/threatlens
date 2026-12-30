@@ -1,3 +1,4 @@
+"""Command-line interface for analyzing logs and listing detection rules."""
 
 import argparse
 import sys
@@ -20,6 +21,7 @@ SEVERITY_ORDER = {
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Build the argument parser shared by the CLI and its tests."""
     parser = argparse.ArgumentParser(
         prog="threatlens",
         description="THREATLENS - Behavioral Security Log Analyzer",
@@ -97,6 +99,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def format_rules() -> str:
+    """Render the registered built-in detections and ATT&CK metadata."""
     rules = list_rules()
 
     if not rules:
@@ -133,6 +136,7 @@ def format_rules() -> str:
 
 
 def format_summary(findings: list) -> str:
+    """Render a compact aggregate view of the selected findings."""
     assessment = assess_risk(findings)
 
     lines = [
@@ -170,6 +174,7 @@ def should_fail(
     findings: list,
     fail_on: str | None,
 ) -> bool:
+    """Return whether any finding reaches the requested severity threshold."""
     if fail_on is None:
         return False
 
@@ -182,6 +187,7 @@ def should_fail(
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run the CLI command and return its documented process exit code."""
     parser = build_parser()
     args = parser.parse_args(argv)
 

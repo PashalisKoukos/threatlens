@@ -1,8 +1,12 @@
+"""MITRE ATT&CK metadata for built-in detection rules."""
+
 from dataclasses import dataclass
 
 
 @dataclass(frozen=True, slots=True)
 class MitreTechnique:
+    """Small immutable description of one mapped ATT&CK technique."""
+
     technique_id: str
     name: str
     tactic: str
@@ -34,4 +38,5 @@ MITRE_MAPPINGS: dict[str, MitreTechnique] = {
 def get_mitre_technique(
     rule_id: str,
 ) -> MitreTechnique | None:
+    """Return the technique mapped to a rule, or ``None`` if unmapped."""
     return MITRE_MAPPINGS.get(rule_id)
